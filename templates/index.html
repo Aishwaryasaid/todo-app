@@ -1,0 +1,214 @@
+<!-- File: templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do Application</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #4a6fc0;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-weight: 600;
+            font-size: 28px;
+        }
+        
+        .input-section {
+            padding: 20px;
+            display: flex;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .input-section input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .input-section input:focus {
+            border-color: #4a6fc0;
+        }
+        
+        .input-section button {
+            background: #4a6fc0;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 12px 20px;
+            margin-left: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        .input-section button:hover {
+            background: #3a5ca0;
+        }
+        
+        .tasks-list {
+            padding: 0;
+            margin: 0;
+            list-style: none;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #f1f1f1;
+            animation: fadeIn 0.5s;
+        }
+        
+        .task-item:last-child {
+            border-bottom: none;
+        }
+        
+        .task-item.completed {
+            background: #f9f9f9;
+        }
+        
+        .task-item.completed .task-title {
+            text-decoration: line-through;
+            color: #888;
+        }
+        
+        .task-title {
+            flex: 1;
+            font-size: 16px;
+            word-break: break-word;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .task-actions button {
+            border: none;
+            border-radius: 4px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .complete-btn {
+            background: #28a745;
+            color: white;
+        }
+        
+        .complete-btn:hover {
+            background: #218838;
+        }
+        
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background: #c82333;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #888;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .stats {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>My To-Do List</h1>
+        </div>
+        
+        <div class="input-section">
+            <form action="{{ url_for('add_task') }}" method="POST" style="display: flex; width: 100%;">
+                <input type="text" name="title" placeholder="Add a new task..." required>
+                <button type="submit">Add</button>
+            </form>
+        </div>
+        
+        <ul class="tasks-list">
+            {% if tasks %}
+                {% for task in tasks %}
+                    <li class="task-item {% if task.completed %}completed{% endif %}">
+                        <span class="task-title">{{ task.title }}</span>
+                        <div class="task-actions">
+                            {% if not task.completed %}
+                                <a href="{{ url_for('complete_task', task_id=task.id) }}">
+                                    <button class="complete-btn">Complete</button>
+                                </a>
+                            {% endif %}
+                            <a href="{{ url_for('delete_task', task_id=task.id) }}">
+                                <button class="delete-btn">Delete</button>
+                            </a>
+                        </div>
+                    </li>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <p>No tasks yet. Add a task to get started!</p>
+                </div>
+            {% endif %}
+        </ul>
+        
+        <div class="stats">
+            <span>Total: {{ tasks|length }}</span>
+            <span>Completed: {{ tasks|selectattr('completed')|list|length }}</span>
+        </div>
+    </div>
+</body>
+</html>
